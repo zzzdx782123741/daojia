@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  TECHNICIAN
+  MERCHANT_ADMIN
+  CITY_OPERATOR
+  PLATFORM_ADMIN
+}
+
+enum AuditStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING_PAYMENT
+  PAID
+  ASSIGNED
+  ACCEPTED
+  EN_ROUTE
+  ARRIVED
+  IN_SERVICE
+  COMPLETED
+  CANCELED
+  REFUNDING
+  REFUNDED
+  DISPUTED
+}
+
+enum ChargeModel {
+  PLATFORM_COMMISSION
+  MERCHANT_SAAS
+}
+
+enum SettlementParty {
+  PROVIDER
+  CITY_OPERATOR
+  PLATFORM
+  RISK_RESERVE
+}
+
+model ServiceItem {
+  id              String        @id
+  name            String
+  city            String
+  durationMinutes Int
+  amountCents     Int
+  chargeModel     ChargeModel
+  active          Boolean       @default(true)
+  orders          BookingOrder[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([city, active])
+}
+
+model Merchant {
+  id          String       @id
+  name        String
+  auditStatus AuditStatus  @default(PENDING)
+  technicians Technician[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Technician {
+  id          String         @id
+  name        String
+  auditStatus AuditStatus    @default(PENDING)
+  merchantId  String?
+  merchant    Merchant?      @relation(fields: [merchantId], references: [id])
+  orders      BookingOrder[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([auditStatus])
+  @@index([merchantId])
+}
+
+model BookingOrder {
+  id                String             @id
+  customerId        String
+  serviceId         String
+  service           ServiceItem        @relation(fields: [serviceId], references: [id])
+  scheduledStart    DateTime
+  address           String
+  amountCents       Int
+  chargeModel       ChargeModel
+  status            OrderStatus        @default(PENDING_PAYMENT)
+  technicianId      String?
+  technician        Technician?        @relation(fields: [technicianId], references: [id])
+  settlementLedgers SettlementLedger[]
+  safetyEvents      SafetyEvent[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([customerId])
+  @@index([serviceId])
+  @@index([status])
+  @@index([technicianId])
+}
+
+model SettlementLedger {
+  id            String            @id
+  orderId       String
+  order         BookingOrder      @relation(fields: [orderId], references: [id])
+  transactionId String
+  entries       SettlementEntry[]
+  createdAt     DateTime          @default(now())
+
+  @@unique([orderId, transactionId])
+  @@index([transactionId])
+}
+
+model SettlementEntry {
+  id          String           @id @default(cuid())
+  ledgerId    String
+  ledger      SettlementLedger @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+  party       SettlementParty
+  amountCents Int
+  createdAt   DateTime         @default(now())
+
+  @@index([ledgerId])
+}
+
+model SafetyEvent {
+  id           String       @id
+  orderId      String
+  order        BookingOrder @relation(fields: [orderId], references: [id])
+  reporterRole Role
+  reporterId   String
+  reason       String
+  createdAt    DateTime     @default(now())
+
+  @@index([orderId])
+  @@index([reporterRole, reporterId])
+}

@@ -2,16 +2,17 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from './app.module';
-import { appState } from './state';
+import { DAOJIA_REPOSITORY, DaojiaRepository } from './persistence/daojia.repository';
 
 describe('Daojia API MVP', () => {
   let app: INestApplication;
 
   beforeEach(async () => {
-    appState.reset();
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
+    const repository = moduleRef.get<DaojiaRepository>(DAOJIA_REPOSITORY);
+    await repository.reset();
     app = moduleRef.createNestApplication();
     await app.init();
   });
