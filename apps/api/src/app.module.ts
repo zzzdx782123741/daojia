@@ -1,17 +1,15 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { DaojiaService } from './daojia.service';
-import { DAOJIA_REPOSITORY } from './persistence/daojia.repository';
-import { createSeededInMemoryDaojiaRepository } from './persistence/in-memory-daojia.repository';
+import { createDaojiaRepositoryProvider } from './persistence/repository-provider';
+import { PrismaService } from './prisma.service';
 
 @Module({
   controllers: [AppController],
   providers: [
+    PrismaService,
     DaojiaService,
-    {
-      provide: DAOJIA_REPOSITORY,
-      useFactory: createSeededInMemoryDaojiaRepository,
-    },
+    createDaojiaRepositoryProvider(),
   ],
 })
 export class AppModule {}

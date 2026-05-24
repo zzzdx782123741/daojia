@@ -9,15 +9,18 @@
   ],
   "scripts": {
     "openspec:validate": "openspec validate --changes --strict --no-interactive",
-    "prisma:validate": "DATABASE_URL=\"postgresql://daojia:daojia@localhost:5432/daojia?schema=public\" prisma validate --schema apps/api/prisma/schema.prisma",
-    "prisma:generate": "DATABASE_URL=\"postgresql://daojia:daojia@localhost:5432/daojia?schema=public\" prisma generate --schema apps/api/prisma/schema.prisma",
+    "prisma:validate": "cd apps/api && DATABASE_URL=\"postgresql://daojia:daojia@localhost:5432/daojia?schema=public\" ../../node_modules/.bin/prisma validate --schema prisma/schema.prisma",
+    "prisma:generate": "cd apps/api && PRISMA_GENERATE_SKIP_AUTOINSTALL=1 DATABASE_URL=\"postgresql://daojia:daojia@localhost:5432/daojia?schema=public\" ../../node_modules/.bin/prisma generate --schema prisma/schema.prisma",
+    "prisma:migrate:deploy": "cd apps/api && ../../node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma",
+    "db:seed": "node apps/api/prisma/seed.mjs",
     "test": "jest --runInBand",
-    "typecheck": "tsc -b --pretty false",
-    "build": "npm run build --workspaces --if-present",
-    "check": "npm run openspec:validate && npm run typecheck && npm test"
+    "typecheck": "npm run prisma:generate && tsc -b --pretty false",
+    "build": "npm run prisma:generate && npm run build --workspaces --if-present",
+    "check": "npm run openspec:validate && npm run prisma:validate && npm run typecheck && npm test"
   },
   "devDependencies": {
     "@fission-ai/openspec": "^0.6.0",
+    "@prisma/client": "^6.19.3",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.10.2",
     "@types/supertest": "^6.0.2",
