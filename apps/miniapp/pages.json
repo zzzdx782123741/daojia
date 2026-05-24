@@ -1,0 +1,22 @@
+{
+  "pages": [
+    {
+      "path": "src/pages/customer/index",
+      "style": {
+        "navigationBarTitleText": "预约服务"
+      }
+    },
+    {
+      "path": "src/pages/technician/index",
+      "style": {
+        "navigationBarTitleText": "技师工作台"
+      }
+    },
+    {
+      "path": "src/pages/merchant/index",
+      "style": {
+        "navigationBarTitleText": "门店工作台"
+      }
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+project: daojia-platform
+schema: spec-driven
+description: 佛山单城到家按摩交易闭环 MVP，采用 SDD + TDD 开发。
